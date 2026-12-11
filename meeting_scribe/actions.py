@@ -109,8 +109,11 @@ def summary(rows, asof):
 
 def render_markdown(rows, asof, top=8):
     s = summary(rows, asof)
-    out = [f"**{s['total']} tracked · " +
-           " · ".join(f"{k} {v}" for k, v in sorted(s["by_status"].items())) + "**",
+    # A fresh tracker has no statuses to list; joining nothing leaves a dangling
+    # separator, and a header that reads "0 tracked -" looks like a bug in the
+    # thing the reader is about to trust.
+    by_status = " · ".join(f"{k} {v}" for k, v in sorted(s["by_status"].items()))
+    out = [f"**{s['total']} tracked" + (f" · {by_status}" if by_status else "") + "**",
            "",
            f"{s['open']} open · {s['blocking']} blocking · {s['unowned']} unowned · "
            f"{s['with_due']} with a due date · {s['silent_10']} silent 10+ days",

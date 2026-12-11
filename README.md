@@ -30,6 +30,7 @@ meeting-scribe probe "2026-01-31_09-00-00.mp4"
 meeting-scribe snapshot actions.csv      # before editing a tracking file
 meeting-scribe actions actions.csv       # ranked view: what needs attention today
 meeting-scribe reconcile actions.csv theirs.csv   # diff against a status deck
+meeting-scribe verify minutes.md                 # check its [mm:ss] citations
 ```
 
 Output lands in `<video-dir>/<date>-<project>-meeting/`:
@@ -122,6 +123,40 @@ budget once referenced changes run out.
 Frames land in `<meeting>/frames/` as `MMmSSs-dN.png`, where `N` is how many
 screen references follow. They hold participant names and client documents, so
 they are gitignored and stay beside the transcript.
+
+## Checking a write-up's citations
+
+Every claim in a set of minutes carries a `[mm:ss]`. Nothing checked that the
+cited moment had anything to do with the claim:
+
+```
+meeting-scribe verify minutes.md
+```
+
+This is where the errors live. Transcription makes almost none -- word counts
+hold within a few percent even through a total structural collapse -- while the
+step where someone reads a transcript and writes a claim beside a timestamp has
+produced every factual mistake this project has made, including an action item
+whose owner was recorded as the wrong party and took two meetings to correct.
+
+**It cannot tell you a claim is true.** There is no model here and no reference
+text; it compares vocabulary, weighting each word by how rare it is in that
+transcript, so "yeah okay thank you" counts for nothing and a name or a date
+counts for a lot. What it detects is a sentence citing a moment where none of
+its distinctive terms were said.
+
+So the output is a prompt to re-read one line, never a verdict, and a clean run
+says so rather than claiming the document is verified. Measured across 498
+citations in eighteen real documents, it flags **6%** -- short enough to
+re-read, where the whole document is not. Genuine citations sit around 0.6-0.7
+support; the threshold is 0.30 because minutes paraphrase and paraphrase scores
+low. Terse action-table rows score lower than prose and make up most of what it
+flags.
+
+Lines whose entire content is a citation range are skipped. A heading like
+`` `[03:29]`-`[06:38]` `` points at a span rather than asserting anything about
+it, and scoring those made them the bulk of the output -- which teaches the
+reader to skim past the real ones.
 
 ## Reconciling against someone else's list
 

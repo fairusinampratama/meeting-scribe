@@ -96,3 +96,13 @@ def test_render_mentions_the_hidden_remainder():
     out = A.render_markdown(rows, ASOF, top=5)
     assert "further open items not shown" in out
     assert out.count("| **A-") == 5
+
+
+def test_an_empty_tracker_renders_without_a_dangling_separator():
+    """A tracker started fresh has no statuses to list. Joining an empty set
+    left '0 tracked - ' in the header, which reads as a bug in the very thing
+    the reader is being asked to trust."""
+    import datetime
+    md = A.render_markdown([], datetime.date(2026, 12, 11))
+    assert "0 tracked**" in md
+    assert "tracked ·" not in md

@@ -14,6 +14,7 @@ from . import publish as P
 from . import actions as A
 from . import reconcile as RC
 from . import metrics as MX
+from . import citations as CT
 from . import video as V
 
 
@@ -286,6 +287,16 @@ def cmd_reconcile(args):
     print(RC.render_markdown(res))
 
 
+def cmd_verify(args):
+    """Check each [mm:ss] in a write-up against the transcript at that moment."""
+    doc = os.path.abspath(args.markdown)
+    seg = args.segments or os.path.join(os.path.dirname(doc), ".work", "segments.jsonl")
+    segments = [_json.loads(l) for l in open(seg, encoding="utf-8") if l.strip()]
+    rows = CT.verify(open(doc, encoding="utf-8").read(), segments,
+                     flag_below=args.threshold)
+    print(CT.render_markdown(rows, os.path.basename(doc)))
+
+
 def cmd_probe(args):
     """Show what a recording actually contains -- useful for confirming OBS
     settings took effect before relying on them."""
@@ -359,6 +370,13 @@ def main(argv=None):
     rc.add_argument("--threshold", type=float, default=0.5,
                     help="similarity at or above which an unlinked item is suggested (default 0.5)")
     rc.set_defaults(func=cmd_reconcile)
+
+    vf = sub.add_parser("verify", help="check a write-up's [mm:ss] citations against the transcript")
+    vf.add_argument("markdown")
+    vf.add_argument("--segments", help="segments.jsonl (default: ../.work/segments.jsonl)")
+    vf.add_argument("--threshold", type=float, default=0.30,
+                    help="flag citations whose claim shares less than this much wording (default 0.30)")
+    vf.set_defaults(func=cmd_verify)
 
     pr = sub.add_parser("probe", help="inspect a recording's tracks, fps and bitrate")
     pr.add_argument("video")
